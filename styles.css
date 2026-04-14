@@ -1,0 +1,70 @@
+/* ── Rendered link widget ─────────────────────────────────────────────────── */
+
+.lf-link {
+	color: var(--link-color);
+	text-decoration: underline;
+	text-decoration-color: var(--link-color);
+	text-underline-offset: 2px;
+	cursor: pointer;
+	border-radius: 2px;
+	padding: 0 1px;
+	transition: background-color 0.1s;
+}
+
+.lf-link:hover {
+	background-color: var(--background-modifier-hover);
+}
+
+/* Raw link text shown when cursor is inside — subtle container to reduce visual shock */
+.lf-link-raw {
+	background-color: var(--background-modifier-hover);
+	border-radius: 3px;
+	outline: 1px solid var(--background-modifier-border);
+	padding: 0 2px;
+}
+
+/* ── Hover tooltip ────────────────────────────────────────────────────────── */
+
+.lf-tooltip {
+	position: fixed;
+	z-index: 9999;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 6px;
+	padding: 8px 10px;
+	box-shadow: var(--shadow-s);
+	max-width: 360px;
+	min-width: 180px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	pointer-events: auto;
+}
+
+.lf-tooltip-url {
+	font-family: var(--font-monospace);
+	font-size: var(--font-smaller);
+	color: var(--text-muted);
+	word-break: break-all;
+	line-height: 1.4;
+}
+
+.lf-tooltip-actions {
+	display: flex;
+	gap: 6px;
+}
+
+.lf-tooltip-btn {
+	padding: 2px 10px;
+	border-radius: 4px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+	color: var(--text-normal);
+	cursor: pointer;
+	font-size: var(--font-smaller);
+	font-family: var(--font-interface);
+}
+
+.lf-tooltip-btn:hover {
+	background: var(--interactive-hover);
+}

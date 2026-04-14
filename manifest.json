@@ -1,0 +1,11 @@
+{
+	"id": "brim-link",
+	"name": "Brim Links",
+	"version": "1.0.0",
+	"minAppVersion": "0.15.0",
+	"description": "Auto-formats bare Jira URLs into markdown links on file save.",
+	"author": "Lam Hung Anh",
+	"authorUrl": "",
+	"fundingUrl": "",
+	"isDesktopOnly": false
+}
