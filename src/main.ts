@@ -2,6 +2,22 @@ import {Notice, Plugin, TFile} from 'obsidian';
 import {DEFAULT_SETTINGS, BrimLinkPlugin, SampleSettingTab} from "./settings";
 import {createLinkEditorExtension} from "./link-editor";
 
+function replaceOutsideCode(content: string, regex: RegExp, replacer: (...args: string[]) => string): string {
+	// Split into code and non-code segments, apply replacer only to non-code
+	const segments: Array<{text: string; isCode: boolean}> = [];
+	const codeRe = /```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`/g;
+	let last = 0;
+	let m: RegExpExecArray | null;
+	while ((m = codeRe.exec(content)) !== null) {
+		if (m.index > last) segments.push({text: content.slice(last, m.index), isCode: false});
+		segments.push({text: m[0], isCode: true});
+		last = m.index + m[0].length;
+	}
+	if (last < content.length) segments.push({text: content.slice(last), isCode: false});
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	return segments.map(seg => seg.isCode ? seg.text : seg.text.replace(regex, replacer as any)).join('');
+}
+
 export default class LinkFormatterPlugin extends Plugin {
 	settings: BrimLinkPlugin;
 
@@ -40,10 +56,13 @@ export default class LinkFormatterPlugin extends Plugin {
 				for (const pattern of this.settings.patterns) {
 					if (!pattern.enabled || !pattern.urlPrefix) continue;
 					const escaped = pattern.urlPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-					const regex = new RegExp(`(?<!\\()${escaped}(\\S+)`, 'g');
-					const next = content.replace(regex, (match, rest) => {
+					// Group 1: angle-bracket form <prefix...rest>; Group 2: bare form prefix...rest
+					const regex = new RegExp(`<${escaped}(\\S+?)>|(?<!\\()${escaped}(\\S+)`, 'g');
+					const next = replaceOutsideCode(content, regex, (match, rest1, rest2) => {
+						const rest = rest1 ?? rest2 ?? '';
+						const url = rest1 ? `${pattern.urlPrefix}${rest1}` : match;
 						const label = pattern.label || rest.split(/[/?#]/)[0];
-						return `[${label}](${match})`;
+						return `[${label}](${url})`;
 					});
 					if (next !== content) {
 						content = next;
@@ -53,7 +72,11 @@ export default class LinkFormatterPlugin extends Plugin {
 
 				if (this.settings.catchAllEnabled) {
 					const label = this.settings.catchAllLabel || '*link*';
-					const next = content.replace(/(?<!\()https?:\/\/\S+/g, (match) => `[${label}](${match})`);
+					// Also match <https://...> autolink syntax
+					const next = replaceOutsideCode(content, /<https?:\/\/[^>]+>|(?<!\()https?:\/\/\S+/g, (match) => {
+						const url = match.startsWith('<') ? match.slice(1, -1) : match;
+						return `[${label}](${url})`;
+					});
 					if (next !== content) {
 						content = next;
 						changed = true;
